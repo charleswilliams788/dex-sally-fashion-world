@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DEX SALLY FASHION WORLD — Lookbook</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    :root { --bg: #faf9f6; --ink: #1a1a1a; --muted: #666; --accent: #2c2c2c; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--ink); line-height: 1.6; }
+    header { text-align: center; padding: 4rem 1.5rem 2rem; border-bottom: 1px solid #e5e2dc; }
+    h1 { font-family: 'Cormorant Garamond', serif; font-size: 2.5rem; letter-spacing: 0.14em; font-weight: 500; }
+    .tagline { color: var(--muted); font-size: 0.85rem; letter-spacing: 0.12em; text-transform: uppercase; margin-top: 0.5rem; }
+    .filters { display: flex; justify-content: center; flex-wrap: wrap; gap: 0.6rem; margin: 2rem auto 0; padding: 0 1rem; }
+    .filter-btn { background: transparent; border: 1px solid #d6d2c9; padding: 0.45rem 1rem; font-size: 0.8rem; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; color: var(--ink); }
+    .filter-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .grid { max-width: 1200px; margin: 2.5rem auto 4rem; padding: 0 1.5rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 2rem; }
+    .card { background: #fff; border: 1px solid #ebe8e2; overflow: hidden; }
+    .card img { width: 100%; height: 370px; object-fit: cover; display: block; background: #eee; }
+    .card-body { padding: 1.25rem; }
+    .category { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); }
+    .title { font-family: 'Cormorant Garamond', serif; font-size: 1.45rem; margin: 0.2rem 0; }
+    .price { font-weight: 500; font-size: 0.95rem; margin-bottom: 0.85rem; }
+    .btn { display: inline-block; width: 100%; text-align: center; padding: 0.75rem; background: var(--accent); color: #fff; text-decoration: none; font-size: 0.78rem; letter-spacing: 0.1em; text-transform: uppercase; }
+    .status { grid-column: 1 / -1; text-align: center; padding: 4rem 1rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>DEX SALLY</h1>
+    <p class="tagline">Fashion World · Ready-to-Wear & Bespoke</p>
+  </header>
+
+  <div class="filters">
+    <button class="filter-btn active" data-cat="All">All</button>
+    <button class="filter-btn" data-cat="Ready-to-Wear">Ready-to-Wear</button>
+    <button class="filter-btn" data-cat="Bespoke / Bridal">Bespoke / Bridal</button>
+    <button class="filter-btn" data-cat="Aso Ebi / Occasion">Aso Ebi / Occasion</button>
+    <button class="filter-btn" data-cat="Accessories">Accessories</button>
+  </div>
+
+  <main id="lookbook" class="grid">
+    <p class="status">Loading collection...</p>
+  </main>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getFirestore, collection, query, orderBy, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDW3L8IDqtWs6kxGlQgreQ8sAx2uhJu7BY",
+      authDomain: "dex-sally-fashion-world.firebaseapp.com",
+      projectId: "dex-sally-fashion-world",
+      storageBucket: "dex-sally-fashion-world.firebasestorage.app",
+      messagingSenderId: "732446584633",
+      appId: "1:732446584633:web:a9ee52a9d5162d2513c2e8",
+      measurementId: "G-EP9CCGWLP7"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const container = document.getElementById("lookbook");
+    const whatsappNumber = "2349037688753";
+
+    let allItems = [];
+
+    function render(filter = "All") {
+      const items = filter === "All" ? allItems : allItems.filter(i => i.category === filter);
+      if (!items.length) {
+        container.innerHTML = `<p class="status">No designs in this category yet.</p>`;
+        return;
+      }
+      container.innerHTML = items.map(item => {
+        const msg = encodeURIComponent(`Hello Dex Sally Fashion World! I'm interested in "${item.title}" (${item.price}).`);
+        return `
+          <article class="card">
+            <img src="${item.imageUrl}" alt="${item.title}" loading="lazy" />
+            <div class="card-body">
+              <div class="category">${item.category || "Collection"}</div>
+              <h2 class="title">${item.title}</h2>
+              <div class="price">${item.price}</div>
+              <a class="btn" href="https://wa.me/${whatsappNumber}?text=${msg}" target="_blank" rel="noopener">Order on WhatsApp</a>
+            </div>
+          </article>`;
+      }).join("");
+    }
+
+    document.querySelectorAll(".filter-btn").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelector(".filter-btn.active").classList.remove("active");
+        btn.classList.add("active");
+        render(btn.dataset.cat);
+      };
+    });
+
+    async function loadClothes() {
+      try {
+        const q = query(collection(db, "clothes"), orderBy("createdAt", "desc"));
+        const snapshot = await getDocs(q);
+        allItems = snapshot.docs.map(d => d.data());
+        render();
+      } catch (err) {
+        container.innerHTML = `<p class="status">Could not load collection right now.</p>`;
+        console.error(err);
+      }
+    }
+
+    loadClothes();
+  </script>
+</body>
+</html>
