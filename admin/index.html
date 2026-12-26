@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dex Sally Studio — Admin</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Inter', sans-serif; background: #f4f3ef; color: #1a1a1a; padding: 2rem 1rem; }
+    .box { max-width: 520px; margin: 0 auto 2rem; background: #fff; padding: 2rem; border-radius: 6px; border: 1px solid #e5e2dc; }
+    h1 { font-size: 1.25rem; margin-bottom: 1.2rem; }
+    label { display: block; font-size: 0.85rem; margin: 0.9rem 0 0.3rem; font-weight: 500; }
+    input, select { width: 100%; padding: 0.65rem; border: 1px solid #ccc; border-radius: 4px; font-size: 0.95rem; }
+    button { margin-top: 1.2rem; width: 100%; padding: 0.8rem; background: #1a1a1a; color: #fff; border: none; border-radius: 4px; cursor: pointer; font-weight: 500; }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    button.secondary { background: #e5e2dc; color: #1a1a1a; margin-top: 0.6rem; }
+    button.danger { background: #b91c1c; width: auto; padding: 0.45rem 0.75rem; font-size: 0.8rem; margin: 0; }
+    .hidden { display: none; }
+    .item { display: flex; align-items: center; gap: 1rem; padding: 0.75rem 0; border-bottom: 1px solid #eee; }
+    .item img { width: 55px; height: 70px; object-fit: cover; border-radius: 3px; background: #eee; }
+    .item-info { flex: 1; font-size: 0.9rem; }
+    #msg { margin-top: 0.8rem; font-size: 0.85rem; color: #166534; }
+    #preview { margin-top: 0.75rem; max-width: 140px; border-radius: 4px; display: none; }
+  </style>
+</head>
+<body>
+
+  <!-- LOGIN BOX -->
+  <div id="loginBox" class="box">
+    <h1>Dex Sally Studio Login</h1>
+    <form id="loginForm">
+      <label>Email</label>
+      <input type="email" id="email" required />
+      <label>Password</label>
+      <input type="password" id="password" required />
+      <button type="submit">Sign In</button>
+      <p id="loginErr" style="color:#b91c1c; margin-top:0.6rem; font-size:0.85rem;"></p>
+    </form>
+  </div>
+
+  <!-- STUDIO DASHBOARD -->
+  <div id="dashboard" class="hidden">
+    <div class="box">
+      <h1>Upload New Design</h1>
+      <form id="uploadForm">
+        <label>Garment Name</label>
+        <input type="text" id="title" placeholder="e.g. Silk Wrap Dress" required />
+        <label>Price</label>
+        <input type="text" id="price" placeholder="e.g. ₦85,000" required />
+        <label>Category</label>
+        <select id="category">
+          <option>Ready-to-Wear</option>
+          <option>Bespoke / Bridal</option>
+          <option>Aso Ebi / Occasion</option>
+          <option>Accessories</option>
+        </select>
+        <label>Photo</label>
+        <input type="file" id="photo" accept="image/*" required />
+        <img id="preview" alt="Preview" />
+        <button type="submit" id="publishBtn">Publish to Website</button>
+        <p id="msg"></p>
+      </form>
+      <button class="secondary" id="logoutBtn">Sign Out</button>
+    </div>
+
+    <div class="box">
+      <h1>Live Catalog</h1>
+      <div id="catalogList">Loading...</div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getFirestore, collection, addDoc, getDocs, deleteDoc, doc, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDW3L8IDqtWs6kxGlQgreQ8sAx2uhJu7BY",
+      authDomain: "dex-sally-fashion-world.firebaseapp.com",
+      projectId: "dex-sally-fashion-world",
+      storageBucket: "dex-sally-fashion-world.firebasestorage.app",
+      messagingSenderId: "732446584633",
+      appId: "1:732446584633:web:a9ee52a9d5162d2513c2e8",
+      measurementId: "G-EP9CCGWLP7"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const loginBox = document.getElementById("loginBox");
+    const dashboard = document.getElementById("dashboard");
+    const photoInput = document.getElementById("photo");
+    const preview = document.getElementById("preview");
+
+    function compressImage(file, maxWidth = 800, quality = 0.72) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(1, maxWidth / img.width);
+            const canvas = document.createElement("canvas");
+            canvas.width = img.width * scale;
+            canvas.height = img.height * scale;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.onerror = reject;
+          img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    photoInput.onchange = () => {
+      const file = photoInput.files[0];
+      if (file) {
+        preview.src = URL.createObjectURL(file);
+        preview.style.display = "block";
+      }
+    };
+
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        loginBox.classList.add("hidden");
+        dashboard.classList.remove("hidden");
+        loadCatalog();
+      } else {
+        loginBox.classList.remove("hidden");
+        dashboard.classList.add("hidden");
+      }
+    });
+
+    document.getElementById("loginForm").onsubmit = async (e) => {
+      e.preventDefault();
+      try {
+        await signInWithEmailAndPassword(auth, email.value.trim(), password.value);
+      } catch (err) {
+        document.getElementById("loginErr").textContent = "Invalid email or password.";
+      }
+    };
+
+    document.getElementById("logoutBtn").onclick = () => signOut(auth);
+
+    document.getElementById("uploadForm").onsubmit = async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("publishBtn");
+      const msg = document.getElementById("msg");
+      const file = photoInput.files[0];
+
+      btn.disabled = true;
+      btn.textContent = "Publishing...";
+      msg.style.color = "#166534";
+      msg.textContent = "";
+
+      try {
+        const imageUrl = await compressImage(file);
+
+        await addDoc(collection(db, "clothes"), {
+          title: document.getElementById("title").value.trim(),
+          price: document.getElementById("price").value.trim(),
+          category: document.getElementById("category").value,
+          imageUrl,
+          createdAt: serverTimestamp()
+        });
+
+        e.target.reset();
+        preview.style.display = "none";
+        msg.textContent = "Published! It is now live on the visitor site.";
+        loadCatalog();
+      } catch (err) {
+        msg.style.color = "#b91c1c";
+        msg.textContent = "Upload failed: " + err.message;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Publish to Website";
+      }
+    };
+
+    async function loadCatalog() {
+      const list = document.getElementById("catalogList");
+      const q = query(collection(db, "clothes"), orderBy("createdAt", "desc"));
+      const snap = await getDocs(q);
+      if (snap.empty) { list.innerHTML = "<p>No designs uploaded yet.</p>"; return; }
+
+      list.innerHTML = "";
+      snap.forEach(d => {
+        const item = d.data();
+        const row = document.createElement("div");
+        row.className = "item";
+        row.innerHTML = `
+          <img src="${item.imageUrl}" />
+          <div class="item-info"><strong>${item.title}</strong><br>${item.price} · ${item.category}</div>
+          <button class="danger">Delete</button>
+        `;
+        row.querySelector("button").onclick = async () => {
+          if (confirm(`Delete "${item.title}"?`)) {
+            await deleteDoc(doc(db, "clothes", d.id));
+            loadCatalog();
+          }
+        };
+        list.appendChild(row);
+      });
+    }
+  </script>
+</body>
+</html>
