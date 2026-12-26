@@ -6,24 +6,48 @@
   <title>DEX SALLY FASHION WORLD — Lookbook</title>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
   <style>
-    :root { --bg: #faf9f6; --ink: #1a1a1a; --muted: #666; --accent: #2c2c2c; }
+    :root {
+      --bg: #fbf8f3;
+      --card: #ffffff;
+      --ink: #3b2f2f;
+      --muted: #6e5f5a;
+      --accent: #3b2f2f;
+      --gold: #8a6d3b;
+      --border: #e8e0d5;
+    }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--ink); line-height: 1.6; }
-    header { text-align: center; padding: 4rem 1.5rem 2rem; border-bottom: 1px solid #e5e2dc; }
-    h1 { font-family: 'Cormorant Garamond', serif; font-size: 2.5rem; letter-spacing: 0.14em; font-weight: 500; }
-    .tagline { color: var(--muted); font-size: 0.85rem; letter-spacing: 0.12em; text-transform: uppercase; margin-top: 0.5rem; }
+    header { text-align: center; padding: 4rem 1.5rem 2rem; border-bottom: 1px solid var(--border); }
+    h1 { font-family: 'Cormorant Garamond', serif; font-size: 2.6rem; letter-spacing: 0.16em; font-weight: 500; color: var(--ink); }
+    .tagline { color: var(--gold); font-size: 0.82rem; letter-spacing: 0.14em; text-transform: uppercase; margin-top: 0.5rem; font-weight: 500; }
     .filters { display: flex; justify-content: center; flex-wrap: wrap; gap: 0.6rem; margin: 2rem auto 0; padding: 0 1rem; }
-    .filter-btn { background: transparent; border: 1px solid #d6d2c9; padding: 0.45rem 1rem; font-size: 0.8rem; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; color: var(--ink); }
-    .filter-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .filter-btn { background: transparent; border: 1px solid #d9cec0; padding: 0.45rem 1rem; font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; color: var(--ink); transition: all 0.15s ease; }
+    .filter-btn:hover { border-color: var(--gold); color: var(--gold); }
+    .filter-btn.active { background: var(--accent); color: #fbf8f3; border-color: var(--accent); }
     .grid { max-width: 1200px; margin: 2.5rem auto 4rem; padding: 0 1.5rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 2rem; }
-    .card { background: #fff; border: 1px solid #ebe8e2; overflow: hidden; }
-    .card img { width: 100%; height: 370px; object-fit: cover; display: block; background: #eee; }
+    .card { background: var(--card); border: 1px solid var(--border); overflow: hidden; }
+    .card img { width: 100%; height: 370px; object-fit: cover; display: block; background: #efe9df; }
     .card-body { padding: 1.25rem; }
-    .category { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); }
-    .title { font-family: 'Cormorant Garamond', serif; font-size: 1.45rem; margin: 0.2rem 0; }
-    .price { font-weight: 500; font-size: 0.95rem; margin-bottom: 0.85rem; }
-    .btn { display: inline-block; width: 100%; text-align: center; padding: 0.75rem; background: var(--accent); color: #fff; text-decoration: none; font-size: 0.78rem; letter-spacing: 0.1em; text-transform: uppercase; }
+    .category { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.14em; color: var(--gold); font-weight: 500; }
+    .title { font-family: 'Cormorant Garamond', serif; font-size: 1.5rem; margin: 0.2rem 0; color: var(--ink); }
+    .price { font-weight: 500; font-size: 0.95rem; margin-bottom: 0.85rem; color: var(--muted); }
+    .btn { display: inline-block; width: 100%; text-align: center; padding: 0.78rem; background: var(--accent); color: #fbf8f3; text-decoration: none; font-size: 0.76rem; letter-spacing: 0.12em; text-transform: uppercase; border: none; cursor: pointer; transition: background 0.15s ease; }
+    .btn:hover { background: var(--gold); }
     .status { grid-column: 1 / -1; text-align: center; padding: 4rem 1rem; color: var(--muted); }
+
+    /* Custom Sewing Section */
+    .bespoke { max-width: 760px; margin: 0 auto 5rem; padding: 2.75rem 1.5rem; background: var(--card); border: 1px solid var(--border); border-top: 3px solid var(--gold); }
+    .bespoke h2 { font-family: 'Cormorant Garamond', serif; font-size: 2.1rem; font-weight: 500; text-align: center; letter-spacing: 0.08em; color: var(--ink); }
+    .bespoke .sub { text-align: center; color: var(--muted); font-size: 0.9rem; margin: 0.4rem 0 1.8rem; }
+    .style-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 0.75rem; margin-bottom: 1.5rem; }
+    .style-option { border: 1px solid #d9cec0; padding: 0.78rem; text-align: center; cursor: pointer; font-size: 0.85rem; background: var(--bg); color: var(--ink); transition: all 0.15s ease; }
+    .style-option:hover { border-color: var(--gold); }
+    .style-option.selected { background: var(--accent); color: #fbf8f3; border-color: var(--gold); }
+    .bespoke label { display: block; font-size: 0.8rem; font-weight: 500; text-transform: uppercase; letter-spacing: 0.08em; margin: 1rem 0 0.35rem; color: var(--ink); }
+    .bespoke input, .bespoke textarea { width: 100%; padding: 0.7rem; border: 1px solid #d9cec0; font-family: 'Inter', sans-serif; font-size: 0.92rem; background: #fff; color: var(--ink); }
+    .bespoke input:focus, .bespoke textarea:focus { outline: none; border-color: var(--gold); }
+    .bespoke textarea { resize: vertical; min-height: 85px; }
+    .bespoke .btn { margin-top: 1.5rem; }
   </style>
 </head>
 <body>
@@ -43,6 +67,32 @@
   <main id="lookbook" class="grid">
     <p class="status">Loading collection...</p>
   </main>
+
+  <section class="bespoke" id="custom-sewing">
+    <h2>Request Custom Sewing</h2>
+    <p class="sub">Pick a style below and send your preferred fabric, measurements, or notes straight to WhatsApp.</p>
+
+    <div class="style-grid" id="styleGrid">
+      <div class="style-option selected" data-style="Corset Gown">Corset Gown</div>
+      <div class="style-option" data-style="Wrap Dress">Wrap Dress</div>
+      <div class="style-option" data-style="Aso Ebi Set">Aso Ebi Set</div>
+      <div class="style-option" data-style="Wrapper & Blouse">Wrapper & Blouse</div>
+      <div class="style-option" data-style="Kaftan / Senator">Kaftan / Senator</div>
+      <div class="style-option" data-style="Two-Piece Set">Two-Piece Set</div>
+      <div class="style-option" data-style="Bridal / Reception">Bridal / Reception</div>
+      <div class="style-option" data-style="Custom / Own Design">Custom / Own Design</div>
+    </div>
+
+    <form id="customForm">
+      <label for="fabric">Fabric / Color Preference (optional)</label>
+      <input type="text" id="fabric" placeholder="e.g. Emerald silk, lace, Ankara..." />
+
+      <label for="measurements">Size or Measurements / Notes (optional)</label>
+      <textarea id="measurements" placeholder="e.g. UK 12, or bust/waist/hip, event date, or 'I will send photos/measurements on WhatsApp'"></textarea>
+
+      <button type="submit" class="btn">Send Style Request on WhatsApp</button>
+    </form>
+  </section>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -93,6 +143,24 @@
         render(btn.dataset.cat);
       };
     });
+
+    // Custom Sewing Style Picker
+    let selectedStyle = "Corset Gown";
+    document.querySelectorAll(".style-option").forEach(opt => {
+      opt.onclick = () => {
+        document.querySelector(".style-option.selected").classList.remove("selected");
+        opt.classList.add("selected");
+        selectedStyle = opt.dataset.style;
+      };
+    });
+
+    document.getElementById("customForm").onsubmit = (e) => {
+      e.preventDefault();
+      const fabric = document.getElementById("fabric").value.trim() || "To be discussed";
+      const notes = document.getElementById("measurements").value.trim() || "Will share on WhatsApp";
+      const text = `Hello Dex Sally Fashion World! I'd like to request custom sewing:\n• Style: ${selectedStyle}\n• Fabric/Color: ${fabric}\n• Measurements/Notes: ${notes}`;
+      window.open(`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(text)}`, "_blank", "noopener");
+    };
 
     async function loadClothes() {
       try {
