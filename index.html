@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DEX SALLY FASHION WORLD — Lookbook</title>
+  <title>DEX SALLY'S FASHION WORLD — Menswear Lookbook</title>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
   <style>
     :root {
@@ -52,15 +52,16 @@
 </head>
 <body>
   <header>
-    <h1>DEX SALLY</h1>
-    <p class="tagline">Fashion World · Ready-to-Wear & Bespoke</p>
+    <h1>DEX SALLY'S</h1>
+    <p class="tagline">Fashion World · Bespoke Menswear & Ready-to-Wear</p>
   </header>
 
   <div class="filters">
     <button class="filter-btn active" data-cat="All">All</button>
+    <button class="filter-btn" data-cat="Senator / Kaftan">Senator / Kaftan</button>
+    <button class="filter-btn" data-cat="Agbada / Native">Agbada / Native</button>
+    <button class="filter-btn" data-cat="Suits & Blazers">Suits & Blazers</button>
     <button class="filter-btn" data-cat="Ready-to-Wear">Ready-to-Wear</button>
-    <button class="filter-btn" data-cat="Bespoke / Bridal">Bespoke / Bridal</button>
-    <button class="filter-btn" data-cat="Aso Ebi / Occasion">Aso Ebi / Occasion</button>
     <button class="filter-btn" data-cat="Accessories">Accessories</button>
   </div>
 
@@ -69,28 +70,28 @@
   </main>
 
   <section class="bespoke" id="custom-sewing">
-    <h2>Request Custom Sewing</h2>
-    <p class="sub">Pick a style below and send your preferred fabric, measurements, or notes straight to WhatsApp.</p>
+    <h2>Request Custom Tailoring</h2>
+    <p class="sub">Pick a men's style below and send your preferred fabric, measurements, or notes straight to WhatsApp.</p>
 
     <div class="style-grid" id="styleGrid">
-      <div class="style-option selected" data-style="Corset Gown">Corset Gown</div>
-      <div class="style-option" data-style="Wrap Dress">Wrap Dress</div>
-      <div class="style-option" data-style="Aso Ebi Set">Aso Ebi Set</div>
-      <div class="style-option" data-style="Wrapper & Blouse">Wrapper & Blouse</div>
-      <div class="style-option" data-style="Kaftan / Senator">Kaftan / Senator</div>
-      <div class="style-option" data-style="Two-Piece Set">Two-Piece Set</div>
-      <div class="style-option" data-style="Bridal / Reception">Bridal / Reception</div>
+      <div class="style-option selected" data-style="Senator / Kaftan">Senator / Kaftan</div>
+      <div class="style-option" data-style="Agbada Set">Agbada Set</div>
+      <div class="style-option" data-style="Short-Sleeve Senator">Short-Sleeve Senator</div>
+      <div class="style-option" data-style="Two-Piece / Co-ord">Two-Piece / Co-ord</div>
+      <div class="style-option" data-style="Bespoke Suit / Blazer">Bespoke Suit / Blazer</div>
+      <div class="style-option" data-style="Long-Sleeve Native Shirt">Long-Sleeve Native Shirt</div>
+      <div class="style-option" data-style="Dashiki / Vintage Set">Dashiki / Vintage Set</div>
       <div class="style-option" data-style="Custom / Own Design">Custom / Own Design</div>
     </div>
 
     <form id="customForm">
       <label for="fabric">Fabric / Color Preference (optional)</label>
-      <input type="text" id="fabric" placeholder="e.g. Emerald silk, lace, Ankara..." />
+      <input type="text" id="fabric" placeholder="e.g. Wine cashmere, navy wool, patterned Ankara..." />
 
       <label for="measurements">Size or Measurements / Notes (optional)</label>
-      <textarea id="measurements" placeholder="e.g. UK 12, or bust/waist/hip, event date, or 'I will send photos/measurements on WhatsApp'"></textarea>
+      <textarea id="measurements" placeholder="e.g. Chest/waist/sleeve/trouser length, event date, or 'I will send measurements on WhatsApp'"></textarea>
 
-      <button type="submit" class="btn">Send Style Request on WhatsApp</button>
+      <button type="submit" class="btn">Send Tailoring Request on WhatsApp</button>
     </form>
   </section>
 
@@ -122,12 +123,12 @@
         return;
       }
       container.innerHTML = items.map(item => {
-        const msg = encodeURIComponent(`Hello Dex Sally Fashion World! I'm interested in "${item.title}" (${item.price}).`);
+        const msg = encodeURIComponent(`Hello Dex Sally's Fashion World! I'm interested in "${item.title}" (${item.price}).`);
         return `
           <article class="card">
             <img src="${item.imageUrl}" alt="${item.title}" loading="lazy" />
             <div class="card-body">
-              <div class="category">${item.category || "Collection"}</div>
+              <div class="category">${item.category || "Menswear"}</div>
               <h2 class="title">${item.title}</h2>
               <div class="price">${item.price}</div>
               <a class="btn" href="https://wa.me/${whatsappNumber}?text=${msg}" target="_blank" rel="noopener">Order on WhatsApp</a>
@@ -144,21 +145,21 @@
       };
     });
 
-    // Custom Sewing Style Picker
-    let selectedStyle = "Corset Gown";
-    document.querySelectorAll(".style-option").forEach(opt => {
-      opt.onclick = () => {
-        document.querySelector(".style-option.selected").classList.remove("selected");
-        opt.classList.add("selected");
-        selectedStyle = opt.dataset.style;
-      };
+    // Custom Tailoring Style Picker
+    let selectedStyle = "Senator / Kaftan";
+    document.getElementById("styleGrid").addEventListener("click", (e) => {
+      const opt = e.target.closest(".style-option");
+      if (!opt) return;
+      document.querySelectorAll(".style-option").forEach(el => el.classList.remove("selected"));
+      opt.classList.add("selected");
+      selectedStyle = opt.dataset.style;
     });
 
     document.getElementById("customForm").onsubmit = (e) => {
       e.preventDefault();
       const fabric = document.getElementById("fabric").value.trim() || "To be discussed";
       const notes = document.getElementById("measurements").value.trim() || "Will share on WhatsApp";
-      const text = `Hello Dex Sally Fashion World! I'd like to request custom sewing:\n• Style: ${selectedStyle}\n• Fabric/Color: ${fabric}\n• Measurements/Notes: ${notes}`;
+      const text = `Hello Dex Sally's Fashion World! I'd like to request custom tailoring:\n• Style: ${selectedStyle}\n• Fabric/Color: ${fabric}\n• Measurements/Notes: ${notes}`;
       window.open(`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(text)}`, "_blank", "noopener");
     };
 
@@ -174,7 +175,24 @@
       }
     }
 
+    async function loadCustomStyles() {
+      try {
+        const snap = await getDocs(query(collection(db, "styles"), orderBy("createdAt", "desc")));
+        if (!snap.empty) {
+          const grid = document.getElementById("styleGrid");
+          const styles = snap.docs.map(d => d.data().name);
+          grid.innerHTML = styles.map((name, i) =>
+            `<div class="style-option ${i === 0 ? 'selected' : ''}" data-style="${name}">${name}</div>`
+          ).join("");
+          selectedStyle = styles[0];
+        }
+      } catch (err) {
+        console.error("Using default styles:", err);
+      }
+    }
+
     loadClothes();
+    loadCustomStyles();
   </script>
 </body>
 </html>
