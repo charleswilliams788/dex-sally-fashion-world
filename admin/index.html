@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dex Sally Studio — Admin</title>
+  <title>Dex Sally's Studio — Admin</title>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
     :root {
@@ -50,7 +50,7 @@
 
   <!-- LOGIN BOX -->
   <div id="loginBox" class="box">
-    <h1>Dex Sally Studio Login</h1>
+    <h1>Dex Sally's Studio Login</h1>
     <form id="loginForm">
       <label>Email</label>
       <input type="email" id="email" required />
@@ -65,14 +65,14 @@
   <div id="dashboard" class="hidden">
     <div class="top-bar">
       <div>
-        <strong style="font-family:'Cormorant Garamond',serif;font-size:1.4rem;letter-spacing:0.1em;">DEX SALLY ADMIN</strong>
+        <strong style="font-family:'Cormorant Garamond',serif;font-size:1.4rem;letter-spacing:0.1em;">DEX SALLY'S ADMIN</strong>
       </div>
       <button class="secondary small" id="logoutBtn">Sign Out</button>
     </div>
 
     <div class="tabs">
       <button class="tab-btn active" data-tab="clothesTab">Garments & Photos</button>
-      <button class="tab-btn" data-tab="stylesTab">Sewable Styles</button>
+      <button class="tab-btn" data-tab="stylesTab">Men's Styles</button>
       <button class="tab-btn" data-tab="modelsTab">Models</button>
     </div>
 
@@ -85,16 +85,17 @@
           <input type="hidden" id="existingClothImg" />
 
           <label>Garment Name</label>
-          <input type="text" id="title" placeholder="e.g. Silk Wrap Dress" required />
+          <input type="text" id="title" placeholder="e.g. Modern Short-Sleeve Senator" required />
 
           <label>Price</label>
-          <input type="text" id="price" placeholder="e.g. ₦85,000" required />
+          <input type="text" id="price" placeholder="e.g. ₦45,000" required />
 
           <label>Category</label>
           <select id="category">
+            <option>Senator / Kaftan</option>
+            <option>Agbada / Native</option>
+            <option>Suits & Blazers</option>
             <option>Ready-to-Wear</option>
-            <option>Bespoke / Bridal</option>
-            <option>Aso Ebi / Occasion</option>
             <option>Accessories</option>
           </select>
 
@@ -120,11 +121,11 @@
     <!-- TAB 2: SEWABLE STYLES -->
     <section id="stylesTab" class="hidden">
       <div class="box">
-        <h1>Manage Sewable Styles</h1>
-        <p class="muted">Add or delete styles customers can pick in the custom sewing section.</p>
+        <h1>Manage Men's Styles</h1>
+        <p class="muted">Add or delete men's styles customers can pick in the custom tailoring section.</p>
         <form id="styleForm">
           <label>Style Name</label>
-          <input type="text" id="styleName" placeholder="e.g. Mermaid Lace Gown" required />
+          <input type="text" id="styleName" placeholder="e.g. Embroidered Agbada" required />
           <button type="submit">Add Style</button>
           <p id="styleMsg" class="msg"></p>
         </form>
@@ -140,9 +141,9 @@
         <h1>Manage Models</h1>
         <form id="modelForm">
           <label>Model Name</label>
-          <input type="text" id="modelName" placeholder="e.g. Amaka O." required />
+          <input type="text" id="modelName" placeholder="e.g. Tunde A." required />
           <label>Notes / Specialty (optional)</label>
-          <input type="text" id="modelNotes" placeholder="e.g. Bridal & Editorial" />
+          <input type="text" id="modelNotes" placeholder="e.g. Senator & Agbada" />
           <label>Model Photo</label>
           <input type="file" id="modelPhoto" accept="image/*" required />
           <div id="modelPreviewWrap" class="preview-wrap">
@@ -182,292 +183,4 @@
     const db = getFirestore(app);
 
     const loginBox = document.getElementById("loginBox");
-    const dashboard = document.getElementById("dashboard");
-
-    // Tabs
-    document.querySelectorAll(".tab-btn").forEach(btn => {
-      btn.onclick = () => {
-        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        ["clothesTab", "stylesTab", "modelsTab"].forEach(id => {
-          document.getElementById(id).classList.toggle("hidden", id !== btn.dataset.tab);
-        });
-      };
-    });
-
-    function compressImage(file, maxWidth = 750, quality = 0.7) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = (e) => {
-          const img = new Image();
-          img.onload = () => {
-            const scale = Math.min(1, maxWidth / img.width);
-            const canvas = document.createElement("canvas");
-            canvas.width = img.width * scale;
-            canvas.height = img.height * scale;
-            const ctx = canvas.getContext("2d");
-            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-            resolve(canvas.toDataURL("image/jpeg", quality));
-          };
-          img.onerror = reject;
-          img.src = e.target.result;
-        };
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
-    }
-
-    onAuthStateChanged(auth, (user) => {
-      if (user) {
-        loginBox.classList.add("hidden");
-        dashboard.classList.remove("hidden");
-        loadCatalog();
-        loadStyles();
-        loadModels();
-      } else {
-        loginBox.classList.remove("hidden");
-        dashboard.classList.add("hidden");
-      }
-    });
-
-    document.getElementById("loginForm").onsubmit = async (e) => {
-      e.preventDefault();
-      try {
-        await signInWithEmailAndPassword(auth, email.value.trim(), password.value);
-      } catch {
-        document.getElementById("loginErr").textContent = "Invalid email or password.";
-      }
-    };
-    document.getElementById("logoutBtn").onclick = () => signOut(auth);
-
-    // --- GARMENTS ---
-    const photoInput = document.getElementById("photo");
-    const clothPreviewWrap = document.getElementById("clothPreviewWrap");
-    const clothPreview = document.getElementById("clothPreview");
-    const existingClothImg = document.getElementById("existingClothImg");
-    const editClothId = document.getElementById("editClothId");
-    const cancelEditBtn = document.getElementById("cancelEditBtn");
-
-    photoInput.onchange = () => {
-      const file = photoInput.files[0];
-      if (file) {
-        clothPreview.src = URL.createObjectURL(file);
-        clothPreviewWrap.style.display = "flex";
-      }
-    };
-
-    document.getElementById("removeClothPhotoBtn").onclick = () => {
-      photoInput.value = "";
-      existingClothImg.value = "";
-      clothPreview.src = "";
-      clothPreviewWrap.style.display = "none";
-    };
-
-    function resetClothForm() {
-      document.getElementById("uploadForm").reset();
-      editClothId.value = "";
-      existingClothImg.value = "";
-      clothPreview.src = "";
-      clothPreviewWrap.style.display = "none";
-      document.getElementById("clothFormTitle").textContent = "Add New Garment";
-      document.getElementById("publishBtn").textContent = "Publish Garment";
-      cancelEditBtn.classList.add("hidden");
-    }
-    cancelEditBtn.onclick = resetClothForm;
-
-    document.getElementById("uploadForm").onsubmit = async (e) => {
-      e.preventDefault();
-      const btn = document.getElementById("publishBtn");
-      const msg = document.getElementById("clothMsg");
-      const file = photoInput.files[0];
-
-      btn.disabled = true;
-      msg.className = "msg";
-      msg.textContent = "Saving...";
-
-      try {
-        let imageUrl = existingClothImg.value || "";
-        if (file) imageUrl = await compressImage(file);
-
-        const payload = {
-          title: document.getElementById("title").value.trim(),
-          price: document.getElementById("price").value.trim(),
-          category: document.getElementById("category").value,
-          imageUrl
-        };
-
-        if (editClothId.value) {
-          await updateDoc(doc(db, "clothes", editClothId.value), payload);
-          msg.textContent = "Garment updated.";
-        } else {
-          await addDoc(collection(db, "clothes"), { ...payload, createdAt: serverTimestamp() });
-          msg.textContent = "Garment published.";
-        }
-
-        resetClothForm();
-        loadCatalog();
-      } catch (err) {
-        msg.className = "err";
-        msg.textContent = "Save failed: " + err.message;
-      } finally {
-        btn.disabled = false;
-      }
-    };
-
-    async function loadCatalog() {
-      const list = document.getElementById("catalogList");
-      const snap = await getDocs(query(collection(db, "clothes"), orderBy("createdAt", "desc")));
-      if (snap.empty) { list.innerHTML = `<p class="muted">No garments uploaded yet.</p>`; return; }
-      list.innerHTML = "";
-
-      snap.forEach(d => {
-        const item = d.data();
-        const row = document.createElement("div");
-        row.className = "item";
-        row.innerHTML = `
-          ${item.imageUrl ? `<img src="${item.imageUrl}" />` : `<div class="muted" style="width:54px;text-align:center;">No photo</div>`}
-          <div class="item-info"><strong>${item.title}</strong><br><span class="muted">${item.price} · ${item.category}</span></div>
-          <div class="row-actions">
-            <button class="secondary small edit-btn">Edit</button>
-            <button class="danger small del-btn">Delete</button>
-          </div>
-        `;
-        row.querySelector(".edit-btn").onclick = () => {
-          editClothId.value = d.id;
-          document.getElementById("title").value = item.title || "";
-          document.getElementById("price").value = item.price || "";
-          document.getElementById("category").value = item.category || "Ready-to-Wear";
-          existingClothImg.value = item.imageUrl || "";
-          if (item.imageUrl) {
-            clothPreview.src = item.imageUrl;
-            clothPreviewWrap.style.display = "flex";
-          } else {
-            clothPreviewWrap.style.display = "none";
-          }
-          document.getElementById("clothFormTitle").textContent = "Edit Garment";
-          document.getElementById("publishBtn").textContent = "Save Changes";
-          cancelEditBtn.classList.remove("hidden");
-          window.scrollTo({ top: 0, behavior: "smooth" });
-        };
-        row.querySelector(".del-btn").onclick = async () => {
-          if (confirm(`Delete "${item.title}"?`)) {
-            await deleteDoc(doc(db, "clothes", d.id));
-            loadCatalog();
-          }
-        };
-        list.appendChild(row);
-      });
-    }
-
-    // --- SEWABLE STYLES ---
-    document.getElementById("styleForm").onsubmit = async (e) => {
-      e.preventDefault();
-      const input = document.getElementById("styleName");
-      const msg = document.getElementById("styleMsg");
-      try {
-        await addDoc(collection(db, "styles"), { name: input.value.trim(), createdAt: serverTimestamp() });
-        input.value = "";
-        msg.className = "msg";
-        msg.textContent = "Style added.";
-        loadStyles();
-      } catch (err) {
-        msg.className = "err";
-        msg.textContent = err.message;
-      }
-    };
-
-    async function loadStyles() {
-      const list = document.getElementById("styleList");
-      const snap = await getDocs(query(collection(db, "styles"), orderBy("createdAt", "desc")));
-      if (snap.empty) { list.innerHTML = `<p class="muted">No custom styles saved yet (visitor page uses defaults).</p>`; return; }
-      list.innerHTML = "";
-      snap.forEach(d => {
-        const s = d.data();
-        const row = document.createElement("div");
-        row.className = "item";
-        row.innerHTML = `
-          <div class="item-info"><strong>${s.name}</strong></div>
-          <button class="danger small">Remove</button>
-        `;
-        row.querySelector("button").onclick = async () => {
-          if (confirm(`Remove style "${s.name}"?`)) {
-            await deleteDoc(doc(db, "styles", d.id));
-            loadStyles();
-          }
-        };
-        list.appendChild(row);
-      });
-    }
-
-    // --- MODELS ---
-    const modelPhotoInput = document.getElementById("modelPhoto");
-    const modelPreviewWrap = document.getElementById("modelPreviewWrap");
-    const modelPreview = document.getElementById("modelPreview");
-
-    modelPhotoInput.onchange = () => {
-      const file = modelPhotoInput.files[0];
-      if (file) {
-        modelPreview.src = URL.createObjectURL(file);
-        modelPreviewWrap.style.display = "flex";
-      }
-    };
-    document.getElementById("removeModelPhotoBtn").onclick = () => {
-      modelPhotoInput.value = "";
-      modelPreview.src = "";
-      modelPreviewWrap.style.display = "none";
-    };
-
-    document.getElementById("modelForm").onsubmit = async (e) => {
-      e.preventDefault();
-      const btn = document.getElementById("modelBtn");
-      const msg = document.getElementById("modelMsg");
-      const file = modelPhotoInput.files[0];
-      btn.disabled = true;
-      msg.className = "msg";
-      msg.textContent = "Adding model...";
-      try {
-        const photoUrl = await compressImage(file, 650, 0.7);
-        await addDoc(collection(db, "models"), {
-          name: document.getElementById("modelName").value.trim(),
-          notes: document.getElementById("modelNotes").value.trim(),
-          photoUrl,
-          createdAt: serverTimestamp()
-        });
-        e.target.reset();
-        modelPreviewWrap.style.display = "none";
-        msg.textContent = "Model added.";
-        loadModels();
-      } catch (err) {
-        msg.className = "err";
-        msg.textContent = err.message;
-      } finally {
-        btn.disabled = false;
-      }
-    };
-
-    async function loadModels() {
-      const list = document.getElementById("modelList");
-      const snap = await getDocs(query(collection(db, "models"), orderBy("createdAt", "desc")));
-      if (snap.empty) { list.innerHTML = `<p class="muted">No models added yet.</p>`; return; }
-      list.innerHTML = "";
-      snap.forEach(d => {
-        const m = d.data();
-        const row = document.createElement("div");
-        row.className = "item";
-        row.innerHTML = `
-          <img src="${m.photoUrl}" />
-          <div class="item-info"><strong>${m.name}</strong><br><span class="muted">${m.notes || ""}</span></div>
-          <button class="danger small">Delete</button>
-        `;
-        row.querySelector("button").onclick = async () => {
-          if (confirm(`Delete model "${m.name}"?`)) {
-            await deleteDoc(doc(db, "models", d.id));
-            loadModels();
-          }
-        };
-        list.appendChild(row);
-      });
-    }
-  </script>
-</body>
-</html>
+    const
